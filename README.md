@@ -26,7 +26,7 @@ On a test project that Second Look's own sample loader did not create, 4 of 13 t
 
 | Prize | What Second Look brings |
 |---|---|
-| **Codegeist 2026: Jira app on Forge** | A Jira global page and work item panel in UI Kit, four Jira permissions, every call as the signed-in user, nothing sent outside Atlassian. Forge reported it as eligible for the Runs on Atlassian program. |
+| **Codegeist 2026: Jira app on Forge** | A Jira global page and work item panel in UI Kit, four permissions, every call as the signed-in user, nothing sent outside Atlassian. Forge reported it as eligible for the Runs on Atlassian program. |
 | **Best Agents** | The Second Look Investigator `rovo:agent`, seven `action` modules and a reusable `rovo:skill`. The agent investigates and drafts; every Jira write needs a server-checked approval. |
 | **Best app with Atlassian MCP** | A `rovo:mcp` module that exposes three read-only tools, so any MCP client gets the same verdicts with the user's own Jira permissions. |
 
