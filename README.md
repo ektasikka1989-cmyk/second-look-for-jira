@@ -54,6 +54,8 @@ Every card is a receipt: the original decision quoted from Jira, what happened a
 - **Setup**: health check, data readiness, the one-click sample loader, team rules for what counts as turned down, and MCP setup.
 - **Work item panel**: the same receipt inside any Jira work item.
 
+![This week's plan in Recommendations](docs/images/recommendations.jpg)
+
 | Work item panel | Rovo agent |
 |---|---|
 | ![Work item panel](docs/images/work-item-panel.jpg) | ![Second Look Investigator in Rovo](docs/images/rovo-agent.jpg) |
