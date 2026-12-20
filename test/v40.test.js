@@ -38,7 +38,7 @@ ok(/const mine = \+\+latest\.current/.test(sl) && /if \(!current\(\)\) return;\n
 
 // Health report: words, not internal keys, and no "by unknown".
 const h = read('src', 'service', 'health.js');
-ok(!/verdict "\$\{r\.verdict\}"/.test(h) && /verdictWords\(r\.verdict\)/.test(h), 'health: the prior-art answer is said in words, not as its internal key');
+ok(!/verdict "\$\{r\.verdict\}"/.test(h) && /verdictWords\(r\.verdict\)/.test(h), 'health: the find-prior-art answer is said in words, not as its internal key');
 ok(!/Closed in Jira by \$\{r\.closedInJiraBy \|\| 'unknown'\}/.test(h) && /Jira did not record who closed it/.test(h), 'health: an imported item says Jira did not record who closed it, not "by unknown"');
 
 // Nothing else moved: scopes and version.

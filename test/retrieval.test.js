@@ -14,7 +14,7 @@ const issues = SEED.map((d, i) => ({
     status: { name: 'Done' },
     labels: d.labels,
     resolutiondate: new Date(now - d.comments[d.comments.length - 1][2] * 86400000).toISOString(),
-    comment: { comments: d.comments.map(([who, text, days]) => ({ author: { displayName: 'Prior Art app' }, created: new Date(now - days * 86400000).toISOString(), body: `${who}: ${text}` })) },
+    comment: { comments: d.comments.map(([who, text, days]) => ({ author: { displayName: 'Second Look app' }, created: new Date(now - days * 86400000).toISOString(), body: `${who}: ${text}` })) },
   },
 }));
 const docs = issues.map((it) => ({
@@ -44,7 +44,7 @@ console.log(`\nRetrieval: ${pass}/${PROPOSALS.length}`);
 let receipts = 0;
 for (const it of issues) {
   const r = decisionReceipt(it);
-  if (isDead(it.fields) && r.reason && r.decidedBy && r.decidedBy.name !== 'Prior Art app') receipts++;
+  if (isDead(it.fields) && r.reason && r.decidedBy && r.decidedBy.name !== 'Second Look app') receipts++;
   else console.log('RECEIPT GAP', it.key, JSON.stringify(r));
 }
 console.log(`Receipts with reason + owner: ${receipts}/${issues.length}`);

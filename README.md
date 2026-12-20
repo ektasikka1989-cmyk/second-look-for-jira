@@ -70,7 +70,7 @@ A reusable `weekly-reopen-review` Rovo skill packages the routine.
 
 Three read-only tools are exposed through the `rovo:mcp` module, so other AI clients connected to Atlassian's MCP server get the same answers, with the asking person's own Jira permissions:
 
-- `find-prior-art`: find similar past decisions for a new idea.
+- `find-prior-art`: find similar past decisions for a new idea ("prior art" for an idea, as in patents).
 - `get-decision-receipt`: why one work item was turned down, and whether that reason still holds.
 - `find-revisit-candidates`: ideas in a project that may be worth reopening.
 
@@ -97,7 +97,7 @@ src/frontend/           UI Kit screens: global page, work item panel, setup and 
 skills/                 The weekly-reopen-review Rovo skill
 static/icons/           App icon
 test/                   Unit, acceptance, held-out, end-to-end and UI tests against a fake Jira
-tools/                  One-off data migration script for a public-data replay project
+tools/                  Loader for the public-data replay project (real Apache Jira decisions)
 ```
 
 - **Forge with UI Kit:** `jira:globalPage`, `jira:issueContext`, seven `action` modules, a `rovo:agent`, a `rovo:skill` and a `rovo:mcp` module. Runtime `nodejs24.x`.

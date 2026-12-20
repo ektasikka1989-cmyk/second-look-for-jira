@@ -1,5 +1,5 @@
 'use strict';
-// A tiny in-memory Jira, just enough to exercise Prior Art's code paths offline.
+// A tiny in-memory Jira, just enough to exercise Second Look's code paths offline.
 const Module = require('module');
 
 function makeJira() {

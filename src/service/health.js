@@ -1,6 +1,6 @@
 'use strict';
 
-/** (v40) The prior-art answer in words, never its internal key such as "unblocked". */
+/** (v40) The find-prior-art answer in words, never its internal key such as "unblocked". */
 const VERDICT_WORDS = {
   new: 'nothing like it was turned down before',
   maybe: 'a possibly related idea was turned down before',

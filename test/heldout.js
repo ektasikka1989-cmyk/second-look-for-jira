@@ -2,7 +2,7 @@
 // Held-out set, written AFTER the engine was frozen and not used to tune it.
 // expect = index in SEED (null = nothing should match); recheck = what the re-check should say about that match.
 module.exports = [
-  // Known prior art, reason still holds (or can't be checked from Jira)
+  // Known past decision, reason still holds (or can't be checked from Jira)
   { summary: 'Post a message in our Slack channel whenever someone places an order', expect: 7, recheck: 'still-applies' },
   { summary: 'Containerise the backend and deploy it with Kubernetes', expect: 24, recheck: 'check-yourself' },
   { summary: 'Free tier for university students to drive adoption', expect: 18, recheck: 'still-applies' },
@@ -13,7 +13,7 @@ module.exports = [
   { summary: 'Two sales reps editing one quote at the same time', expect: 11, recheck: 'still-applies' },
   { summary: 'Store customer attachments in Google Drive instead of S3', expect: 16, recheck: 'still-applies' },
   { summary: 'Support agents work four days a week as a trial', expect: 21, recheck: 'check-yourself' },
-  // Known prior art where the blocker really has gone away since
+  // Known past decision where the blocker really has gone away since
   { summary: 'Give partners an API so they can fetch stock levels', expect: 8, recheck: 'may-be-gone' },
   { summary: 'A theme switcher with a dark colour palette', expect: 1, recheck: 'may-be-gone' },
   { summary: 'Field app should keep working in basements with no signal', expect: 2, recheck: 'may-be-gone' },

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Text helpers for Prior Art: turning Jira text into comparable "concepts".
+ * Text helpers for Second Look: turning Jira text into comparable "concepts".
  * No AI and no paid services: plain normalisation, light stemming and a
  * hand-made list of words that mean the same thing.
  */

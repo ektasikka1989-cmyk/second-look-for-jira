@@ -159,7 +159,7 @@ export const RecheckButton = ({ matchKey, idea, primary }) => {
   );
 };
 
-/** The answer at the top: no prior art, or tried before with a re-check of the reason. */
+/** The answer at the top: nothing like it turned down before, or tried before with a re-check of the reason. */
 export const Verdict = ({ res, idea, issueKey }) => {
   const browse = useBrowse();
   const top = asList(res.matches).find((m) => m.key === (res.verdict && res.verdict.key)) || asList(res.matches)[0];

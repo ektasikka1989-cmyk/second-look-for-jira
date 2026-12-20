@@ -1,5 +1,5 @@
 'use strict';
-// Renders the real Prior Art page (every tab mounts, as in UI Kit) with the real resolvers on a fake Jira,
+// Renders the real Second Look page (every tab mounts, as in UI Kit) with the real resolvers on a fake Jira,
 // then presses the demo and graveyard buttons. Fails on any render error.
 const path = require('path');
 const Module = require('module');
