@@ -22,6 +22,8 @@ Every Jira backlog has a pile of ideas closed as Won't Do, and most were turned 
 
 On a test project that Second Look's own sample loader did not create, 4 of 13 turned-down ideas came back as **Blocker may be gone**. One, "Single sign-on for contractor accounts", was turned down on 5 Feb 2025 because the old identity provider could not issue tokens to external users. The migration it waited on was finished on 21 Oct 2025, and the idea had stayed closed for eight months. Second Look found the link and the proof on one screen.
 
+We also tested it on public data: real turned-down issues from Apache Spark and Apache Solr, copied word for word from Apache's public Jira into a test project. Second Look flagged SPARK-28453 "Support recursive view syntax", closed as Won't Fix in 2019, as **Blocker may be gone**, because the work it was blocked by, SPARK-24497 "ANSI SQL: Recursive query", has since been finished. In the test project the dates are the dates the issues were copied in; the order of events matches Apache's own history.
+
 ## Built for each Codegeist prize
 
 | Prize | What Second Look brings |

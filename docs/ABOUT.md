@@ -54,6 +54,7 @@ Our guiding principle: **Rules classify. Rovo investigates. Humans approve.**
 ## Accomplishments that we're proud of
 
 - On a project that Second Look's sample loader did not create, 4 of its 13 turned-down ideas came back as **Blocker may be gone**. One, "Single sign-on for contractor accounts", was turned down on 5 Feb 2025; the migration it waited on was finished on 21 Oct 2025, eight months later, and the idea had stayed closed. Second Look found the link and the proof in one screen. *(Test-site figures, not a customer result.)*
+- **Tested on public data:** we replayed real turned-down Apache Spark and Solr issues, copied word for word from Apache's public Jira, into a test project. Second Look flagged SPARK-28453 "Support recursive view syntax", closed as Won't Fix in 2019, as **Blocker may be gone**: the work it was blocked by, SPARK-24497 "ANSI SQL: Recursive query", has since been finished. *(Test-project dates are replay dates; the order matches Apache's history.)*
 - **Measured accuracy** on the sample sets: 10 of 10 unblocked ideas found, 0 of 10 still-blocked ideas wrongly flagged, 19 of 19 classifier traps passed. On held-out sets written after the rules: 19 of 20 related decisions found, and 9 of 11 unrelated ideas correctly given no match.
 - **34 of 34** health checks passing on the live site.
 - Forge reported this version as eligible for the **Runs on Atlassian** program.
