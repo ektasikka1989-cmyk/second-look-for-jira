@@ -14,7 +14,7 @@ Second Look is an [Atlassian Forge](https://developer.atlassian.com/platform/for
 
 ![Ideas to reopen](docs/images/ideas-to-reopen.jpg)
 
-**Judges:** [install link](https://developer.atlassian.com/console/install/3a4c46bc-382e-4283-bae3-59522d6749f2?signature=AYABePQEYuKeG50e3sRkzfF5l7kAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBwBpMqjdQTprSv9czNf7RmgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDMYHcQq6IgJGd3x4qAIBEIA7An5hhNsV0Vml1kQJ09g1Boyn96K9FUNGLUrXcKkvyPHE1MsEa2AkIP5feovwa3kqHI0ovuIpqmKS1AQAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEz2tgnViaNQ9p77KBk%2BsBNAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMDe90hy48Wa5dvYqtAgEQgDsp5nooMJBu8zPRUXi09swL7jBvZdEhR%2Bz0iSOKEmSjsM9bPRJ3vkMv1kmslP%2BT%2BvAEW%2FrICsBKB7TASAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAQxnCkdwfR8EwTdGPy62vyYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzGE3YxQqznv%2BjTdl8CARCAO4Df3RChdg8KEIsR4aOKmlXAE5DQa44%2FTI1inXgiw4fnFe52lXUvVuzIqoHYXdNMr3g60Yk3Y9Qidv9NAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFR6c26tIjXS0sj6Wo51E7D%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJgVd8eXV4EmAGHhSHWHwqaRYWHO%2FafJD956M%2FFvDFJczBV2Cp4IhBF%2F4UbZVA6eJsPLJ88NbTJ9KuNnMq9h173ZPw%3D&product=jira) · [try it in 5 minutes](#install-it-judges) · [how the Rovo agent writes safely](#second-look-investigator-rovo-agent) · [MCP tools](#atlassian-mcp) · [architecture](#architecture) · [tests](#run-the-tests)
+**Judges:** [real-world test](#the-real-world-test) · [install link](https://developer.atlassian.com/console/install/3a4c46bc-382e-4283-bae3-59522d6749f2?signature=AYABePQEYuKeG50e3sRkzfF5l7kAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBwBpMqjdQTprSv9czNf7RmgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDMYHcQq6IgJGd3x4qAIBEIA7An5hhNsV0Vml1kQJ09g1Boyn96K9FUNGLUrXcKkvyPHE1MsEa2AkIP5feovwa3kqHI0ovuIpqmKS1AQAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEz2tgnViaNQ9p77KBk%2BsBNAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMDe90hy48Wa5dvYqtAgEQgDsp5nooMJBu8zPRUXi09swL7jBvZdEhR%2Bz0iSOKEmSjsM9bPRJ3vkMv1kmslP%2BT%2BvAEW%2FrICsBKB7TASAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAQxnCkdwfR8EwTdGPy62vyYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzGE3YxQqznv%2BjTdl8CARCAO4Df3RChdg8KEIsR4aOKmlXAE5DQa44%2FTI1inXgiw4fnFe52lXUvVuzIqoHYXdNMr3g60Yk3Y9Qidv9NAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFR6c26tIjXS0sj6Wo51E7D%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJgVd8eXV4EmAGHhSHWHwqaRYWHO%2FafJD956M%2FFvDFJczBV2Cp4IhBF%2F4UbZVA6eJsPLJ88NbTJ9KuNnMq9h173ZPw%3D&product=jira) · [try it in 5 minutes](#install-it-judges) · [how the Rovo agent writes safely](#second-look-investigator-rovo-agent) · [MCP tools](#atlassian-mcp) · [architecture](#architecture) · [tests](#run-the-tests)
 
 ## Why it matters
 
@@ -22,7 +22,18 @@ Every Jira backlog has a pile of ideas closed as Won't Do, and most were turned 
 
 On a test project that Second Look's own sample loader did not create, 4 of 13 turned-down ideas came back as **Blocker may be gone**. One, "Single sign-on for contractor accounts", was turned down on 5 Feb 2025 because the old identity provider could not issue tokens to external users. The migration it waited on was finished on 21 Oct 2025, and the idea had stayed closed for eight months. Second Look found the link and the proof on one screen.
 
-We also tested it on public data: real turned-down issues from Apache Spark and Apache Solr, copied word for word from Apache's public Jira into a test project. Second Look flagged SPARK-28453 "Support recursive view syntax", closed as Won't Fix in 2019, as **Blocker may be gone**, because the work it was blocked by, SPARK-24497 "ANSI SQL: Recursive query", has since been finished. In the test project the dates are the dates the issues were copied in; the order of events matches Apache's own history.
+
+## The real-world test
+
+We also ran Second Look on real, public project history: turned-down issues from **Apache Spark** and **Apache Solr**, copied word for word from Apache's public Jira (issues.apache.org) into a test project, with their original links between issues.
+
+- **SPARK-28453 "Support recursive view syntax"** was closed as Won't Fix in 2019. In Apache's Jira it is blocked by **SPARK-24497 "ANSI SQL: Recursive query"**.
+- SPARK-24497 has since been finished, with the resolution Fixed.
+- Second Look flagged SPARK-28453 as **Blocker may be gone**, quoted the original comment, and linked the finished blocker as proof. Other replayed ideas came back as Still applies or No reason written.
+
+![Second Look's panel on the replayed SPARK-28453: Blocker may be gone, because SPARK-24497 is finished](docs/images/real-world-test-spark.jpg)
+
+This is a test on public data, not a team using the app. In the test project, the dates are the dates the issues were copied in; the order of events matches Apache's own history.
 
 ## Built for each Codegeist prize
 
