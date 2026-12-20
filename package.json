@@ -1,0 +1,22 @@
+{
+  "name": "prior-art",
+  "version": "2.31.0",
+  "description": "Prior Art for Jira: finds the past decision behind an idea and re-checks whether its reason still holds.",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node test/retrieval.test.js && node test/hard.test.js && node test/recheck.test.js && node test/e2e.test.js && node test/heldout.test.js && node test/heldout.test.js 2 && node test/classify.test.js && node test/acceptance.js && node test/ui/page.test.js && node test/ui/page.test.js odd && node test/ui/secondlook.test.js && node test/ui/panel.test.js && node test/ui/bestproject.test.js && node test/rules.test.js && node test/health.test.js && node test/rovo.test.js && node test/graveyard-lock.test.js && node test/v19.test.js && node test/v20.test.js && node test/v21.test.js && node test/v22.test.js && node test/v23.test.js && node test/v24.test.js && node test/v25.test.js && node test/v26.test.js && node test/v27.test.js && node test/v28.test.js && node test/ui/v28ui.test.js && node test/v29.test.js && node test/v30.test.js && node test/v31.test.js && node test/v32.test.js && node test/v33.test.js && node test/v34.test.js && node test/v35.test.js && node test/v36.test.js && node test/v37.test.js && node test/v38.test.js && node test/v39.test.js && node test/v40.test.js && node test/ui/v40race.test.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  },
+  "private": true,
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}

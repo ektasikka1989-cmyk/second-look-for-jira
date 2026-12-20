@@ -1,0 +1,25 @@
+'use strict';
+// (v37) SLPILOT as it stands in Jira after the public-data replay migration of 18 Dec 2026, for tests.
+// Statuses, resolutions, links and the quoted source comments match the live project; local dates are replay scaffolding.
+const adf = (text) => ({ type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
+const done = { name: 'Done', statusCategory: { key: 'done' } };
+const backlog = { name: 'Backlog', statusCategory: { key: 'new' } };
+const res = (name) => ({ name });
+const quote = (who, src, day, text, url) => ({ author: { displayName: 'Sam Lee', accountId: 'u1' }, created: '2026-12-18T18:30:00.000Z', body: adf(`${who} (${src}), ${day}: ${text}\n\nWord for word from the public source comment on ${url}. Replayed here; not written in this Jira.`) });
+const hist = (at, to) => [{ author: { displayName: 'Sam Lee', accountId: 'u1' }, created: at, items: [{ field: 'resolution', toString: to }] }];
+const block = (key, dir) => ({ type: { name: 'Blocks', inward: 'is blocked by', outward: 'blocks' }, [dir === 'out' ? 'outwardIssue' : 'inwardIssue']: { key } });
+const issue = (key, summary, status, resolution, at, labels, links, comments, history) => ({
+  key, _closedAt: at, _history: history,
+  fields: { summary, description: adf('PUBLIC-DATA REPLAY. Not a live integration and not a customer deployment.'), project: { key: 'SLPILOT' }, labels: ['public-data-replay', 'second-look-showcase', ...labels], issuetype: { name: 'Task' }, status, resolution, resolutiondate: at, updated: at || '2026-12-18T18:00:00.000Z', created: '2026-12-18T17:12:00.000Z', issuelinks: links, comment: { comments } },
+});
+const ISSUES = () => [
+  issue('SLPILOT-1', '[SPARK-3148] Update global variables of HttpBroadcast so that multiple SparkContexts can coexist', done, res('Declined'), '2026-12-18T18:31:00.000Z', ['source-spark-3148'], [block('SLPILOT-2', 'out')], [quote('Sean R. Owen', 'Apache Spark Jira', '2015-01-24', 'PR says this is WontFix', 'https://issues.apache.org/jira/browse/SPARK-3148')], hist('2026-12-18T18:31:00.000Z', 'Declined')),
+  issue('SLPILOT-2', '[SPARK-2243] Support multiple SparkContexts in the same JVM', done, res('Declined'), '2026-12-18T18:32:00.000Z', ['source-spark-2243'], [block('SLPILOT-1', 'in')], [quote('Sean R. Owen', 'Apache Spark Jira', '2016-01-16', "I don't think this itself is a good argument for lots of contexts. Dynamic allocation fits better.", 'https://issues.apache.org/jira/browse/SPARK-2243')], hist('2026-12-18T18:32:00.000Z', 'Declined')),
+  issue('SLPILOT-3', '[SOLR-2490] PropertiesRequestHandler; encode line.separator', done, res('Declined'), '2026-12-18T18:33:00.000Z', ['source-solr-2490', 'source-resolution-wont-fix'], [block('SLPILOT-4', 'out')], [quote('Stefan Matheis', 'Apache Solr Jira', '2012-12-21', "according to the comment of hoss, we don't change that - the ui gets this information from the raw response and is already able to display that to the user", 'https://issues.apache.org/jira/browse/SOLR-2490')], hist('2026-12-18T18:33:00.000Z', 'Declined')),
+  issue('SLPILOT-4', '[SOLR-3162] Continue work on new admin UI', done, res('Done'), '2026-12-18T17:26:41.000Z', ['source-solr-3162', 'source-resolution-fixed'], [block('SLPILOT-3', 'in'), block('SLPILOT-8', 'in')], [], hist('2026-12-18T17:26:41.000Z', 'Done')),
+  issue('SLPILOT-5', '[SPARK-28453] Support recursive view syntax', done, res('Declined'), '2026-12-18T18:34:00.000Z', ['source-spark-28453', 'source-resolution-wont-fix'], [block('SLPILOT-6', 'in')], [quote('Xiao Li', 'Apache Spark Jira', '2019-09-12', 'This is a very low priority task. Let us do not spend time on it.', 'https://issues.apache.org/jira/browse/SPARK-28453')], hist('2026-12-18T18:34:00.000Z', 'Declined')),
+  issue('SLPILOT-6', '[SPARK-24497] ANSI SQL: Recursive query', done, res('Done'), '2026-12-18T18:35:00.000Z', ['source-spark-24497', 'source-resolution-fixed'], [block('SLPILOT-5', 'out')], [], hist('2026-12-18T18:35:00.000Z', 'Done')),
+  issue('SLPILOT-7', '[SPARK-16878] YARN - topology information', done, res("Won't Do"), '2026-12-18T18:36:00.000Z', ['source-spark-16878', 'source-resolution-abandoned'], [], [quote('Shubham Chopra', 'Apache Spark Jira', '2017-03-17', 'Withdrawing issue. As a stop-gap, a file based topology mapper can be used where needed.', 'https://issues.apache.org/jira/browse/SPARK-16878')], hist('2026-12-18T18:36:00.000Z', "Won't Do")),
+  issue('SLPILOT-8', '[SOLR-2635] FieldAnalysisRequestHandler; Expose Filter- & Tokenizer-Settings', backlog, null, null, ['source-solr-2635', 'source-resolution-unresolved', 'replay-reopened'], [block('SLPILOT-4', 'out')], [], [{ author: { displayName: 'Sam Lee' }, created: '2026-12-18T18:37:00.000Z', items: [{ field: 'resolution', toString: 'Done' }] }, { author: { displayName: 'Sam Lee' }, created: '2026-12-18T18:37:30.000Z', items: [{ field: 'resolution', fromString: 'Done', toString: null }] }]),
+];
+module.exports = { ISSUES, load: (fake) => { for (const i of ISSUES()) fake.issues.push(i); } };

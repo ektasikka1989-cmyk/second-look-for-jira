@@ -1,0 +1,165 @@
+# Second Look for Jira
+
+**Teams say no to good ideas for good reasons. Second Look tells you when the reason is gone.**
+
+Second Look is an [Atlassian Forge](https://developer.atlassian.com/platform/forge/) app for Jira Cloud, built for Codegeist 2026. It reads the ideas your team closed without doing (Won't Do, Declined, Cancelled, Rejected), finds the reason someone wrote down, and checks that reason against what has happened in Jira since. When the blocker behind an old "no" has been finished, Second Look shows you the idea, the original reason and the finished work as proof.
+
+Rules classify. Rovo investigates. Humans approve.
+
+![Ideas to reopen](docs/images/ideas-to-reopen.jpg)
+
+## The four states
+
+Each turned-down idea gets one of four states from fixed rules, never a score:
+
+| State | What it means |
+|---|---|
+| **Blocker may be gone** | The reason names a blocker, and Jira shows that blocker was finished after the "no". The finished item is linked as proof. |
+| **Worth checking** | Something changed, such as a date in the reason passing, but Jira does not prove the blocker is gone. |
+| **Still applies** | Nothing shows the blocker changed. A cancelled blocker never counts as done. |
+| **No reason written** | There is nothing to re-check, so Second Look says so instead of guessing. |
+
+Every card is a receipt: the original decision quoted from Jira, what happened afterwards, a dated decision timeline and the numbered rule steps behind the state.
+
+## Where it shows up
+
+- **Ideas to reopen** (Jira global page): the queue, counts by state, search, filters and charts.
+- **Recommendations**: this week's plan, ranked, with "why this rank" for each idea.
+- **Check an idea**: type a new idea and see whether something like it was turned down before, and why.
+- **Activity**: what the app wrote to Jira, and the outcome people marked.
+- **Setup**: health check, data readiness, the one-click sample loader, team rules for what counts as turned down, and MCP setup.
+- **Work item panel**: the same receipt inside any Jira work item.
+
+| Work item panel | Rovo agent |
+|---|---|
+| ![Work item panel](docs/images/work-item-panel.jpg) | ![Second Look Investigator in Rovo](docs/images/rovo-agent.jpg) |
+
+### Second Look Investigator (Rovo agent)
+
+Ask "What should we reopen this week?" and the agent lists the candidates in Second Look's order with the proof. It can explain any decision and draft a reconsideration note, but it cannot write on its own. Every write goes through three steps that the server checks:
+
+1. `prepare-jira-change` re-checks the item and returns the exact note or task preview. It writes nothing.
+2. `approve-jira-change` records the person's approval after Rovo's confirm card.
+3. `post-reconsideration-note` or `create-follow-up-task` writes only with a matching approval: same person, same item, same text, within 15 minutes, used once.
+
+A reusable `weekly-reopen-review` Rovo skill packages the routine.
+
+### Atlassian MCP
+
+Three read-only tools are exposed through the `rovo:mcp` module, so other AI clients connected to Atlassian's MCP server get the same answers, with the asking person's own Jira permissions:
+
+- `find-prior-art`: find similar past decisions for a new idea.
+- `get-decision-receipt`: why one work item was turned down, and whether that reason still holds.
+- `find-revisit-candidates`: ideas in a project that may be worth reopening.
+
+## Architecture
+
+```
+manifest.yml            Forge modules, functions and permissions
+src/index.js            Resolver and the seven Rovo action handlers
+src/engine/             Rules: reason extraction, evidence, classification, ranking, similarity, dates
+src/service/            Jira access (as the user), writes with approvals, activity, health check, sample loader
+src/frontend/           UI Kit screens: global page, work item panel, setup and health check
+skills/                 The weekly-reopen-review Rovo skill
+static/icons/           App icon
+test/                   Unit, acceptance, held-out, end-to-end and UI tests against a fake Jira
+tools/                  One-off data migration script for a public-data replay project
+```
+
+- **Forge with UI Kit:** `jira:globalPage`, `jira:issueContext`, seven `action` modules, a `rovo:agent`, a `rovo:skill` and a `rovo:mcp` module. Runtime `nodejs24.x`.
+- **No AI model inside the app.** The verdicts come from fixed rules in `src/engine/`. Rovo only explains and drafts.
+- **No scheduled jobs and no outside APIs.** Nothing leaves Atlassian.
+- **Every Jira call runs as the person using the app** (`asUser()`), so nobody sees or changes work they could not already open.
+- **Safe retries:** each change carries an operation id stored on the Jira comment or task, so a retry never posts twice.
+
+### Permissions
+
+```yaml
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+```
+
+`write:jira-work` is used only for what a person confirms: a reconsideration comment, a linked follow-up task, a "relates to" link, or the sample data they choose to load. See [docs/PRIVACY.md](docs/PRIVACY.md) for exactly what is stored and for how long.
+
+## Install it (judges)
+
+The quickest way is the installation link on the Devpost page. Then:
+
+1. Open the installation link while signed in as an admin of your Jira Cloud site, pick the site and install Second Look.
+2. In Jira, open **Apps**, then **Second Look**.
+3. If your site has no turned-down work, go to the **Setup** tab. Under **Load sample data**, pick an empty project, read what will be added (41 work items), tick the box and press **Load sample data**. It takes about a minute.
+4. **Ideas to reopen** opens on that project. Start with the suggested card, press **Review evidence**, then try the state filter and **Recommendations**.
+5. Open any sample work item and press **Second Look** under **Apps** on the right to see the panel.
+6. Rovo: press **Ask Rovo** on a card, or open the **Second Look Investigator** agent and ask "What should we reopen this week?". Rovo must be turned on for your site.
+7. **Check an idea:** type "Remember customer cards so they can pay with one tap" to see a match, or any new idea to see that nothing like it was turned down before.
+8. **Setup > Health check:** run it to see every check on your own data.
+9. MCP (optional): the Setup tab's MCP section shows the server address and the admin step to allow it in your AI client.
+
+Writes (notes and follow-up tasks) always show the exact change first and wait for your confirmation.
+
+![Health check](docs/images/health-check.jpg)
+
+## Deploy it yourself
+
+You need Node.js 22 or later, the [Forge CLI](https://developer.atlassian.com/platform/forge/getting-started/) and a Jira Cloud site where you are an admin.
+
+```bash
+npm install -g @forge/cli
+forge login
+npm ci
+
+# The app id in manifest.yml belongs to the original author's Forge app.
+# Register your own copy first; this replaces the id in manifest.yml.
+forge register
+
+forge deploy --environment production
+forge install --product jira --site <your-site>.atlassian.net --environment production
+```
+
+`forge lint` checks the manifest before you deploy.
+
+## Run the tests
+
+The tests run in plain Node against a fake Jira (`test/fake-jira.js`) and mocks of the Forge UI Kit, so they need no Atlassian site.
+
+```bash
+npm ci
+npm test
+```
+
+Measured on 20 December 2026 from a clean copy of this repository with Node.js 22.24.0: `npm ci` installs cleanly and `npm test` exits with code 0, with **1,167 checks passing** across rules, acceptance, held-out, end-to-end, Rovo approval, concurrency and UI tests. The held-out accuracy report also prints each idea it measured, including the ones it did not match, so the numbers below can be checked line by line. The classifier's acceptance results are in [test/acceptance.sheet.md](test/acceptance.sheet.md).
+
+### Accuracy, measured
+
+- Sample sets: 10 of 10 unblocked ideas found, 0 of 10 still-blocked ideas wrongly flagged, 19 of 19 classifier traps passed.
+- Held-out sets written after the rules: 19 of 20 related decisions found, and 9 of 11 unrelated ideas correctly given no match.
+
+## Built to be trusted
+
+- **Evidence, not scores.** Every state comes with the quoted reason, the finished work that proves it, and the rule steps behind it.
+- **The agent can't write alone.** Approval is enforced on the server, not in the chat: one person, one item, the exact text, 15 minutes, once.
+- **Least privilege.** Four scopes, every call as the signed-in user, no outside services, no background jobs.
+- **Honest when it can't tell.** If nobody wrote a reason, Second Look says so instead of guessing.
+
+## What's next
+
+- A pilot on a real team's backlog.
+- Confluence decision pages as a source of reasons.
+- Linking ideas to team goals.
+- Scans beyond 200 turned-down items per run, and duplicate matching across projects.
+- Personal data reporting through Atlassian's API, then a Marketplace listing.
+
+## Documentation
+
+- [About the project](docs/ABOUT.md): the Codegeist write-up.
+- [Privacy policy](docs/PRIVACY.md)
+- [Terms of use](docs/TERMS.md)
+- [Changelog](CHANGELOG.md)
+
+## License
+
+MIT, as declared in `package.json`. See [LICENSE](LICENSE).

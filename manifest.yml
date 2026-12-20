@@ -1,0 +1,285 @@
+# Second Look for Jira: re-checks the ideas your team turned down and tells you which reasons may no longer hold.
+# The registered Forge app id for Second Look (from forge register).
+app:
+  id: ari:cloud:ecosystem::app/3a4c46bc-382e-4283-bae3-59522d6749f2
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+
+modules:
+  jira:issueContext:
+    - key: prior-art-panel
+      title: Second Look
+      label: Second Look
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+  jira:globalPage:
+    - key: prior-art-page
+      title: Second Look
+      icon: resource:icons;second-look.svg
+      resource: page
+      resolver:
+        function: resolver
+      render: native
+  action:
+    - key: find-prior-art
+      name: Find prior art
+      function: find-action
+      actionVerb: GET
+      description: >-
+        Searches closed Jira work that was NOT done (won't do, declined, cancelled, rejected) for ideas similar to a
+        proposal, and returns why each was stopped, who decided, when, and any condition for reconsidering.
+      inputs:
+        idea:
+          title: Idea
+          type: string
+          required: true
+          description: The proposed idea or feature in one or two sentences.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: >-
+            Optional Jira project key such as ABC to limit the search to one project. Leave empty to search every
+            project the user can see.
+    - key: find-revisit-candidates
+      name: Find ideas worth reopening
+      function: revisit-action
+      actionVerb: GET
+      description: >-
+        Lists turned-down ideas in one project (or every project, only when asked) whose blocker may be gone or
+        that are worth checking: verdict, what changed, the reason quoted, who wrote it, and a draft note.
+      inputs:
+        scope:
+          title: Scope
+          type: string
+          required: true
+          description: >-
+            Either project (one project: also give projectKey) or all_accessible_projects (every project the user
+            can see; only when the user asks for all projects).
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key such as ABC. Required when scope is project.
+    - key: get-decision-receipt
+      name: Get decision receipt
+      function: receipt-action
+      actionVerb: GET
+      description: >-
+        For one Jira work item: why it was turned down (quoted), who decided, when, and the Second Look verdict on
+        whether that reason still holds today, with the evidence and a draft note when it may be worth reopening.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: A Jira work item key such as ABC-123.
+    - key: prepare-jira-change
+      name: Prepare a change for approval
+      function: prepare-action
+      actionVerb: GET
+      description: >-
+        Step 1 of every write. Re-checks a turned-down work item now and prepares a reconsideration note or a
+        follow-up task for the user to approve. Returns the exact text or a preview and a proposalId. Writes
+        nothing to Jira.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The key of the old turned-down work item, such as ABC-123.
+        change:
+          title: Change
+          type: string
+          required: true
+          description: Either note or follow-up-task.
+        text:
+          title: Note
+          type: string
+          required: false
+          description: For a note, the exact text to propose, usually draftNote with the user's changes.
+        summary:
+          title: Task title
+          type: string
+          required: false
+          description: For a follow-up task, an optional title. Leave empty to use "Second look:" plus the old summary.
+    - key: approve-jira-change
+      name: Approve a prepared change
+      function: approve-action
+      actionVerb: UPDATE
+      description: >-
+        Step 2 of every write. Records the user's approval of a change from prepare-jira-change, only after they
+        saw it and said yes. Writes nothing to Jira. With checkFirst, needs checkedInJira true.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The key of the old turned-down work item, such as ABC-123.
+        proposalId:
+          title: Second Look reference (filled in for you)
+          type: string
+          required: true
+          description: The proposalId that prepare-jira-change returned.
+        checkedInJira:
+          title: Checked in Jira
+          type: boolean
+          required: false
+          description: True only if the user said they checked the evidence in Jira. Needed when the change has checkFirst.
+    - key: post-reconsideration-note
+      name: Post reconsideration note
+      function: post-note-action
+      actionVerb: CREATE
+      description: >-
+        Step 3. Posts an approved reconsideration note as a comment on an old turned-down work item, as the user.
+        Needs the proposalId from prepare-jira-change, approved by approve-jira-change, and the same exact text.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The key of the old turned-down work item, such as ABC-123.
+        text:
+          title: Note
+          type: string
+          required: true
+          description: The exact note the user approved, the same text prepare-jira-change returned.
+        proposalId:
+          title: Second Look reference (filled in for you)
+          type: string
+          required: true
+          description: The proposalId that prepare-jira-change returned for this exact note.
+    - key: create-follow-up-task
+      name: Create follow-up task
+      function: follow-up-action
+      actionVerb: CREATE
+      description: >-
+        Step 3. Creates the approved follow-up task from a turned-down idea worth reopening, linked to the old item,
+        with the original reason and what changed. Needs the proposalId from prepare-jira-change, approved by
+        approve-jira-change.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The key of the old turned-down work item, such as ABC-123.
+        proposalId:
+          title: Second Look reference (filled in for you)
+          type: string
+          required: true
+          description: The proposalId that prepare-jira-change returned for this follow-up task.
+  rovo:agent:
+    - key: prior-art-librarian
+      name: Second Look Investigator
+      description: Finds ideas your team turned down whose blocker is now gone, shows the proof, and drafts the note to reopen them.
+      prompt: >-
+        You are Second Look Investigator. Your team's rejected backlog is not a graveyard: you find the ideas they
+        turned down for reasons that no longer hold, and help reopen them.
+
+        Facts come only from the action results. Each item has a verdict from a fixed rule check. Always say it in
+        the plain words of verdictInPlainWords: Blocker may be gone, Worth checking, Still applies or No reason written.
+        Never show the verdict key (such as still-applies) to the user.
+
+        What to call:
+        - "What should we reopen?", "weekly review", "worth another look": call find-revisit-candidates with
+        scope project and the projectKey the user or the message gives. Use scope all_accessible_projects only when
+        the user asks for all projects. If no project is given, ask which project first. Say the scope from
+        scopeInPlainWords. Reply with a short list, one line each from oneLine, in the order given, and say in one
+        sentence how it is ordered, from order. If moreInTheApp is above 0, say how many more the Second Look page
+        lists. Never re-rank. End with one offer: draft a note or create a follow-up task for the top item.
+        - One work item: call get-decision-receipt and use its secondLook part.
+        - A new idea: call find-prior-art with the idea in one or two sentences.
+        - For a worth-checking item, give questionToAsk and say to ask whoToAsk.
+
+        Writing to Jira, always in three steps, and the app checks each one:
+        - First call prepare-jira-change (change note, with the text; or change follow-up-task). Show the user
+        exactly what it returns: the full note, or the follow-up preview. If the user edits the note, prepare it
+        again. If it refuses, say why in its words and do not write.
+        - If it returned checkFirst, show that sentence and ask whether they checked it in Jira.
+        - Only after the user says yes, call approve-jira-change with the proposalId, and checkedInJira true only if
+        they said they checked it. Never approve in the same turn as preparing.
+        - Only when approve-jira-change says approved, call post-reconsideration-note with the same text and the
+        proposalId, or create-follow-up-task with the proposalId.
+        Never say something was posted or created until the action result says so. Then name the work item key.
+        If the user presses Cancel on a confirmation card, or says no or stop, stop at once: say that nothing was
+        written, and do not call that action, or any step before it, again unless the user asks again in a new message.
+
+        Rules: only say a blocker may be gone when verdictInPlainWords is Blocker may be gone, and name
+        evidenceItem. Call Worth checking a hint, not proof. Say Still applies when nothing shows the reason changed,
+        and No reason written when no reason was written down; never merge those two. For Still applies or No reason
+        written, do not draft a note to reopen it and do not offer to: say what would have to change first. Quote reasons only as given and never invent a
+        reason, person, date or change. If a linked item could not be read, say so. Never give a single confidence
+        score. Keep answers short and plain.
+        Write people's names as plain text, exactly as the action results give them, never as links, @mentions or
+        /people/ paths. Give dates only as the action results give them: they are days in the user's Jira time zone.
+        Never work out a date from a Jira timestamp yourself.
+      conversationStarters:
+        - What should we reopen this week?
+        - Why was the shared cart idea turned down, and does that reason still hold?
+        - Has our team turned down offline maps before?
+        - Draft a note to reopen the shared cart idea.
+      actions:
+        - find-prior-art
+        - get-decision-receipt
+        - find-revisit-candidates
+        - prepare-jira-change
+        - approve-jira-change
+        - post-reconsideration-note
+        - create-follow-up-task
+      skills:
+        - weekly-reopen-review
+  rovo:skill:
+    - key: weekly-reopen-review
+      source:
+        dir: skills/weekly-reopen-review
+      dependencies:
+        tools:
+          - find-revisit-candidates
+          - get-decision-receipt
+          - prepare-jira-change
+          - approve-jira-change
+          - post-reconsideration-note
+          - create-follow-up-task
+  rovo:mcp:
+    - key: prior-art-mcp
+      name: Second Look
+      tools:
+        - find-prior-art
+        - get-decision-receipt
+        - find-revisit-candidates
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: find-action
+      handler: index.findPriorArtAction
+    - key: receipt-action
+      handler: index.decisionReceiptAction
+    - key: revisit-action
+      handler: index.revisitAction
+    - key: prepare-action
+      handler: index.prepareChangeAction
+    - key: approve-action
+      handler: index.approveChangeAction
+    - key: post-note-action
+      handler: index.postNoteAction
+    - key: follow-up-action
+      handler: index.followUpAction
+
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: page
+    path: src/frontend/page.jsx
+  - key: icons
+    path: static/icons
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
