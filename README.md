@@ -43,6 +43,8 @@ Each turned-down idea gets one of four states from fixed rules, never a score:
 
 Every card is a receipt: the original decision quoted from Jira, what happened afterwards, a dated decision timeline and the numbered rule steps behind the state.
 
+![An evidence receipt: the original decision, the finished blocker, the rule steps and the decision timeline](docs/images/evidence-receipt.jpg)
+
 ## Where it shows up
 
 - **Ideas to reopen** (Jira global page): the queue, counts by state, search, filters and charts.
