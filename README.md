@@ -1,12 +1,34 @@
 # Second Look for Jira
 
+[![Tests](https://github.com/ektasikka1989-cmyk/second-look-for-jira/actions/workflows/test.yml/badge.svg)](https://github.com/ektasikka1989-cmyk/second-look-for-jira/actions/workflows/test.yml)
+![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
+![Rovo agent](https://img.shields.io/badge/Rovo-agent%20%2B%20skill%20%2B%207%20actions-6554C0)
+![Atlassian MCP](https://img.shields.io/badge/Atlassian%20MCP-3%20tools-1F845A)
+[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
+
 **Teams say no to good ideas for good reasons. Second Look tells you when the reason is gone.**
 
 Second Look is an [Atlassian Forge](https://developer.atlassian.com/platform/forge/) app for Jira Cloud, built for Codegeist 2026. It reads the ideas your team closed without doing (Won't Do, Declined, Cancelled, Rejected), finds the reason someone wrote down, and checks that reason against what has happened in Jira since. When the blocker behind an old "no" has been finished, Second Look shows you the idea, the original reason and the finished work as proof.
 
-Rules classify. Rovo investigates. Humans approve.
+**Rules classify. Rovo investigates. Humans approve.**
 
 ![Ideas to reopen](docs/images/ideas-to-reopen.jpg)
+
+**Judges:** [install and try it in 5 minutes](#install-it-judges) · [how the Rovo agent writes safely](#second-look-investigator-rovo-agent) · [MCP tools](#atlassian-mcp) · [architecture](#architecture) · [tests](#run-the-tests)
+
+## Why it matters
+
+Every Jira backlog has a pile of ideas closed as Won't Do, and most were turned down for a good reason: "blocked until we move to the new identity provider", "not until the API gateway ships". Months later the blocker is finished, often in another project, and nobody connects the two.
+
+On a test project that Second Look's own sample loader did not create, 4 of 13 turned-down ideas came back as **Blocker may be gone**. One, "Single sign-on for contractor accounts", was turned down on 5 Feb 2025 because the old identity provider could not issue tokens to external users. The migration it waited on was finished on 21 Oct 2025, and the idea had stayed closed for eight months. Second Look found the link and the proof on one screen.
+
+## Built for each Codegeist prize
+
+| Prize | What Second Look brings |
+|---|---|
+| **Codegeist 2026: Jira app on Forge** | A Jira global page and work item panel in UI Kit, four Jira permissions, every call as the signed-in user, nothing sent outside Atlassian. Forge reported it as eligible for the Runs on Atlassian program. |
+| **Best Agents** | The Second Look Investigator `rovo:agent`, seven `action` modules and a reusable `rovo:skill`. The agent investigates and drafts; every Jira write needs a server-checked approval. |
+| **Best app with Atlassian MCP** | A `rovo:mcp` module that exposes three read-only tools, so any MCP client gets the same verdicts with the user's own Jira permissions. |
 
 ## The four states
 
@@ -53,6 +75,18 @@ Three read-only tools are exposed through the `rovo:mcp` module, so other AI cli
 - `find-revisit-candidates`: ideas in a project that may be worth reopening.
 
 ## Architecture
+
+```mermaid
+flowchart LR
+  J[(Jira: turned-down work,<br/>comments, links, history)] --> E[Rule engine<br/>src/engine]
+  E --> S{Four states<br/>with evidence}
+  S --> UI[Jira page + work item panel<br/>UI Kit]
+  S --> A[Seven Rovo actions]
+  A --> R[Second Look Investigator<br/>rovo:agent + rovo:skill]
+  A --> M[rovo:mcp<br/>3 read-only tools]
+  R -- prepare --> P[One-time proposal<br/>person, item, exact text, 15 min]
+  P -- approve on confirm card --> W[Comment or follow-up task<br/>written as the user]
+```
 
 ```
 manifest.yml            Forge modules, functions and permissions
